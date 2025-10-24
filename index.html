@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pa Gerry's Sales Tracker</title>
+    <style>
+        :root {
+            --primary-color: #e67e22;
+            --secondary-color: #2c3e50;
+            --background-color: #f8f9fa;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --border-color: #dddddd;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --warning-color: #f39c12;
+            --info-color: #3498db;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            background-color: var(--secondary-color);
+            color: white;
+            border-radius: 8px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .location {
+            font-size: 0.9rem;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .card {
+            background-color: var(--card-color);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #d35400;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #1a252f;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+
+        .btn-warning:hover {
+            background-color: #d68910;
+        }
+
+        .btn-info {
+            background-color: var(--info-color);
+        }
+
+        .btn-info:hover {
+            background-color: #2980b9;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-weight: 600;
+        }
+
+        .summary-value {
+            font-weight: 500;
+        }
+
+        .notification {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .notification.success {
+            background-color: rgba(39, 174, 96, 0.2);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .notification.error {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+
+        .notification.warning {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: var(--warning-color);
+            border: 1px solid var(--warning-color);
+        }
+
+        .notification.info {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: var(--info-color);
+            border: 1px solid var(--info-color);
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .inventory-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .inventory-item {
+            background-color: rgba(46, 204, 113, 0.1);
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .inventory-item.low-stock {
+            background-color: rgba(243, 156, 18, 0.1);
+            border-left-color: var(--warning-color);
+        }
+
+        .inventory-item.out-of-stock {
+            background-color: rgba(231, 76, 60, 0.1);
+            border-left-color: var(--error-color);
+        }
+
+        .inventory-category {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--secondary-color);
+        }
+
+        .inventory-amount {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .discrepancy {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .discrepancy.positive {
+            background-color: rgba(39, 174, 96, 0.1);
+            color: var(--success-color);
+        }
+
+        .discrepancy.negative {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--error-color);
+        }
+
+        .discrepancy.zero {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .inventory-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .inventory-column {
+            background-color: rgba(52, 152, 219, 0.05);
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .inventory-column h4 {
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+            text-align: center;
+        }
+
+        .inventory-pair {
+            margin-bottom: 10px;
+        }
+
+        .inventory-pair-label {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        .inventory-pair-value {
+            margin-top: 5px;
+            padding: 8px;
+            background-color: white;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .weekly-report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .weekly-report-table th, .weekly-report-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .weekly-report-table th {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .weekly-report-table tr:nth-child(even) {
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+
+        .weekly-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .weekly-summary-item {
+            background-color: var(--card-color);
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .weekly-summary-label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--secondary-color);
+        }
+
+        .weekly-summary-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Dashboard specific styles */
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+        }
+
+        /* Section selector styles */
+        .section-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .section-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .section-btn:hover {
+            background-color: #1a252f;
+        }
+
+        .section-btn.active {
+            background-color: var(--primary-color);
+        }
+
+        .section-details {
+            display: none;
+        }
+
+        .section-details.active {
+            display: block;
+        }
+
+        /* User management styles */
+        .user-list {
+            margin-top: 20px;
+        }
+
+        .user-item {
+            background-color: rgba(52, 152, 219, 0.05);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            flex-grow: 1;
+        }
+
+        .user-role {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                max-width: 350px;
+            }
+            
+            h1 {
+                font-size: 1.3rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .header-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .inventory-comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .weekly-report-table {
+                font-size: 0.9rem;
+            }
+            
+            .weekly-report-table th, .weekly-report-table td {
+                padding: 8px;
+            }
+            
+            .section-selector {
+                flex-direction: column;
+            }
+            
+            .section-btn {
+                width: 100%;
+            }
+            
+            .user-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .user-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="container">
+        <div class="card">
+            <h1 class="text-center">Pa Gerry's Sales Tracker</h1>
+            <p class="text-center location">Ibeju Lekki, Lagos State, Nigeria</p>
+            <div id="loginNotification"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="userRole">User Role</label>
+                    <select id="userRole" required>
+                        <option value="">Select Role</option>
+                        <option value="admin">Admin</option>
+                        <option value="cashier">Cashier</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn-success">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="dashboard-container hidden">
+        <header>
+            <div class="header-actions">
+                <div>
+                    <h1>Pa Gerry's Sales Tracker</h1>
+                    <p class="location">Ibeju Lekki, Lagos State, Nigeria</p>
+                    <p id="userInfo" class="location"></p>
+                </div>
+                <button id="logoutBtn" class="btn-secondary">Logout</button>
+            </div>
+        </header>
+
+        <div id="dashboardNotification"></div>
+
+        <!-- Admin-only Section: User Management -->
+        <div id="adminSection" class="card hidden">
+            <h2>User Management</h2>
+            <div class="tabs">
+                <div class="tab active" data-tab="register">Register New Cashier</div>
+                <div class="tab" data-tab="manage">Manage Cashiers</div>
+            </div>
+            
+            <div id="register-tab" class="tab-content active">
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="newUsername">Username</label>
+                        <input type="text" id="newUsername" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">Password</label>
+                        <input type="password" id="newPassword" placeholder="Enter password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+                    </div>
+                    <button type="submit" class="btn-success">Register Cashier</button>
+                </form>
+            </div>
+            
+            <div id="manage-tab" class="tab-content">
+                <div id="userList" class="user-list">
+                    <p class="text-center">Loading cashiers...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Selector -->
+        <div class="card">
+            <h2>Select Business Section</h2>
+            <div class="section-selector">
+                <button class="section-btn active" data-section="grill">Pa Gerry's Grill</button>
+                <button class="section-btn" data-section="mart">Pa Gerry's Mart</button>
+                <button class="section-btn" data-section="wholesale">Pa Gerry's Wholesale</button>
+                <button class="section-btn" data-section="building">Building Material</button>
+                <button class="section-btn" data-section="pos-mart">POS Mart</button>
+                <button class="section-btn" data-section="pos-supplies">POS Supplies</button>
+                <button class="section-btn" data-section="food">Food Supplies</button>
+            </div>
+        </div>
+
+        <!-- Daily Sales Entry Forms for each section -->
+        <div id="grill-section" class="section-details active">
+            <div class="card">
+                <h2>Grill Daily Sales Entry</h2>
+                <form id="grillSalesForm">
+                    <div class="form-group">
+                        <label for="grillOpeningCash">Opening Cash Amount (₦)</label>
+                        <input type="number" id="grillOpeningCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="grillItemsBought">Items Bought</label>
+                        <input type="text" id="grillItemsBought" placeholder="Enter items bought" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="grillAmountSpent">Amount Spent (₦)</label>
+                        <input type="number" id="grillAmountSpent" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="grillTotalSales">Total Sales (₦)</label>
+                        <input type="number" id="grillTotalSales" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="grillClosingCash">Closing Cash Amount (₦)</label>
+                        <input type="number" id="grillClosingCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    
+                    <div class="inventory-section">
+                        <h3>Total Inventory in Grill</h3>
+                        <div class="inventory-grid">
+                            <div class="form-group">
+                                <label for="grillOpeningInventory">Opening Inventory Value (₦)</label>
+                                <input type="number" id="grillOpeningInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="grillClosingInventory">Closing Inventory Value (₦)</label>
+                                <input type="number" id="grillClosingInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="grillNotes">Notes/Comments</label>
+                        <textarea id="grillNotes" placeholder="Enter any notes or comments"></textarea>
+                    </div>
+                    <button type="submit" class="btn-success">Save</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="mart-section" class="section-details">
+            <div class="card">
+                <h2>Mart Daily Sales Entry</h2>
+                <form id="martSalesForm">
+                    <div class="form-group">
+                        <label for="martOpeningCash">Opening Cash Amount (₦)</label>
+                        <input type="number" id="martOpeningCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="martItemsBought">Items Bought</label>
+                        <input type="text" id="martItemsBought" placeholder="Enter items bought" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="martAmountSpent">Amount Spent (₦)</label>
+                        <input type="number" id="martAmountSpent" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="martTotalSales">Total Sales (₦)</label>
+                        <input type="number" id="martTotalSales" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="martClosingCash">Closing Cash Amount (₦)</label>
+                        <input type="number" id="martClosingCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    
+                    <div class="inventory-section">
+                        <h3>Total Inventory in Mart</h3>
+                        <div class="inventory-grid">
+                            <div class="form-group">
+                                <label for="martOpeningInventory">Opening Inventory Value (₦)</label>
+                                <input type="number" id="martOpeningInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="martClosingInventory">Closing Inventory Value (₦)</label>
+                                <input type="number" id="martClosingInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="martNotes">Notes/Comments</label>
+                        <textarea id="martNotes" placeholder="Enter any notes or comments"></textarea>
+                    </div>
+                    <button type="submit" class="btn-success">Save</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="wholesale-section" class="section-details">
+            <div class="card">
+                <h2>Wholesale Daily Sales Entry</h2>
+                <form id="wholesaleSalesForm">
+                    <div class="form-group">
+                        <label for="wholesaleOpeningCash">Opening Cash Amount (₦)</label>
+                        <input type="number" id="wholesaleOpeningCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="wholesaleItemsBought">Items Bought</label>
+                        <input type="text" id="wholesaleItemsBought" placeholder="Enter items bought" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="wholesaleAmountSpent">Amount Spent (₦)</label>
+                        <input type="number" id="wholesaleAmountSpent" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="wholesaleTotalSales">Total Sales (₦)</label>
+                        <input type="number" id="wholesaleTotalSales" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="wholesaleClosingCash">Closing Cash Amount (₦)</label>
+                        <input type="number" id="wholesaleClosingCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    
+                    <div class="inventory-section">
+                        <h3>Total Inventory in Wholesale</h3>
+                        <div class="inventory-grid">
+                            <div class="form-group">
+                                <label for="wholesaleOpeningInventory">Opening Inventory Value (₦)</label>
+                                <input type="number" id="wholesaleOpeningInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="wholesaleClosingInventory">Closing Inventory Value (₦)</label>
+                                <input type="number" id="wholesaleClosingInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="wholesaleNotes">Notes/Comments</label>
+                        <textarea id="wholesaleNotes" placeholder="Enter any notes or comments"></textarea>
+                    </div>
+                    <button type="submit" class="btn-success">Save</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="building-section" class="section-details">
+            <div class="card">
+                <h2>Building Material Daily Sales Entry</h2>
+                <form id="buildingSalesForm">
+                    <div class="form-group">
+                        <label for="buildingOpeningCash">Opening Cash Amount (₦)</label>
+                        <input type="number" id="buildingOpeningCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="buildingItemsBought">Items Bought</label>
+                        <input type="text" id="buildingItemsBought" placeholder="Enter items bought" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="buildingAmountSpent">Amount Spent (₦)</label>
+                        <input type="number" id="buildingAmountSpent" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="buildingTotalSales">Total Sales (₦)</label>
+                        <input type="number" id="buildingTotalSales" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="buildingClosingCash">Closing Cash Amount (₦)</label>
+                        <input type="number" id="buildingClosingCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    
+                    <div class="inventory-section">
+                        <h3>Total Inventory in Building Material</h3>
+                        <div class="inventory-grid">
+                            <div class="form-group">
+                                <label for="buildingOpeningInventory">Opening Inventory Value (₦)</label>
+                                <input type="number" id="buildingOpeningInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="buildingClosingInventory">Closing Inventory Value (₦)</label>
+                                <input type="number" id="buildingClosingInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="buildingNotes">Notes/Comments</label>
+                        <textarea id="buildingNotes" placeholder="Enter any notes or comments"></textarea>
+                    </div>
+                    <button type="submit" class="btn-success">Save</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="pos-mart-section" class="section-details">
+            <div class="card">
+                <h2>POS Mart Daily Sales Entry</h2>
+                <form id="posMartSalesForm">
+                    <div class="form-group">
+                        <label for="posMartOpeningCash">Opening Cash Amount (₦)</label>
+                        <input type="number" id="posMartOpeningCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="posMartItemsBought">Items Bought</label>
+                        <input type="text" id="posMartItemsBought" placeholder="Enter items bought" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="posMartAmountSpent">Amount Spent (₦)</label>
+                        <input type="number" id="posMartAmountSpent" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="posMartTotalSales">Total Sales (₦)</label>
+                        <input type="number" id="posMartTotalSales" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="posMartClosingCash">Closing Cash Amount (₦)</label>
+                        <input type="number" id="posMartClosingCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="posMartCharges">Charges per Transaction (₦)</label>
+                        <input type="number" id="posMartCharges" step="0.01" placeholder="e.g., 100 for ₦1000 transaction" required>
+                    </div>
+                    
+                    <div class="inventory-section">
+                        <h3>Total Inventory in POS Mart</h3>
+                        <div class="inventory-grid">
+                            <div class="form-group">
+                                <label for="posMartOpeningInventory">Opening Inventory Value (₦)</label>
+                                <input type="number" id="posMartOpeningInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="posMartClosingInventory">Closing Inventory Value (₦)</label>
+                                <input type="number" id="posMartClosingInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="posMartNotes">Notes/Comments</label>
+                        <textarea id="posMartNotes" placeholder="Enter any notes or comments"></textarea>
+                    </div>
+                    <button type="submit" class="btn-success">Save</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="pos-supplies-section" class="section-details">
+            <div class="card">
+                <h2>POS Supplies Daily Sales Entry</h2>
+                <form id="posSuppliesSalesForm">
+                    <div class="form-group">
+                        <label for="posSuppliesOpeningCash">Opening Cash Amount (₦)</label>
+                        <input type="number" id="posSuppliesOpeningCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="posSuppliesItemsBought">Items Bought</label>
+                        <input type="text" id="posSuppliesItemsBought" placeholder="Enter items bought" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="posSuppliesAmountSpent">Amount Spent (₦)</label>
+                        <input type="number" id="posSuppliesAmountSpent" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="posSuppliesTotalSales">Total Sales (₦)</label>
+                        <input type="number" id="posSuppliesTotalSales" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="posSuppliesClosingCash">Closing Cash Amount (₦)</label>
+                        <input type="number" id="posSuppliesClosingCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="posSuppliesCharges">Charges per Transaction (₦)</label>
+                        <input type="number" id="posSuppliesCharges" step="0.01" placeholder="e.g., 100 for ₦1000 transaction" required>
+                    </div>
+                    
+                    <div class="inventory-section">
+                        <h3>Total Inventory in POS Supplies</h3>
+                        <div class="inventory-grid">
+                            <div class="form-group">
+                                <label for="posSuppliesOpeningInventory">Opening Inventory Value (₦)</label>
+                                <input type="number" id="posSuppliesOpeningInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="posSuppliesClosingInventory">Closing Inventory Value (₦)</label>
+                                <input type="number" id="posSuppliesClosingInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="posSuppliesNotes">Notes/Comments</label>
+                        <textarea id="posSuppliesNotes" placeholder="Enter any notes or comments"></textarea>
+                    </div>
+                    <button type="submit" class="btn-success">Save</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="food-section" class="section-details">
+            <div class="card">
+                <h2>Food Supplies Daily Sales Entry</h2>
+                <form id="foodSalesForm">
+                    <div class="form-group">
+                        <label for="foodOpeningCash">Opening Cash Amount (₦)</label>
+                        <input type="number" id="foodOpeningCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="foodItemsBought">Items Bought</label>
+                        <input type="text" id="foodItemsBought" placeholder="Enter items bought" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="foodAmountSpent">Amount Spent (₦)</label>
+                        <input type="number" id="foodAmountSpent" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="foodTotalSales">Total Sales (₦)</label>
+                        <input type="number" id="foodTotalSales" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="foodClosingCash">Closing Cash Amount (₦)</label>
+                        <input type="number" id="foodClosingCash" step="0.01" placeholder="0.00" required>
+                    </div>
+                    
+                    <div class="inventory-section">
+                        <h3>Total Inventory in Food Supplies</h3>
+                        <div class="inventory-grid">
+                            <div class="form-group">
+                                <label for="foodOpeningInventory">Opening Inventory Value (₦)</label>
+                                <input type="number" id="foodOpeningInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="foodClosingInventory">Closing Inventory Value (₦)</label>
+                                <input type="number" id="foodClosingInventory" step="0.01" placeholder="0.00" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="foodNotes">Notes/Comments</label>
+                        <textarea id="foodNotes" placeholder="Enter any notes or comments"></textarea>
+                    </div>
+                    <button type="submit" class="btn-success">Save</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Reports -->
+        <div class="card">
+            <h2>Reports</h2>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="financial">Financial Summary</div>
+                <div class="tab" data-tab="inventory">Inventory Summary</div>
+                <div class="tab" data-tab="weekly">Weekly Report</div>
+                <div class="tab" data-tab="overall">Overall Report</div>
+            </div>
+            
+            <div id="financial-tab" class="tab-content active">
+                <div id="financialSummary">
+                    <p class="text-center">No financial data saved for today yet.</p>
+                </div>
+            </div>
+            
+            <div id="inventory-tab" class="tab-content">
+                <div id="inventorySummary">
+                    <p class="text-center">No inventory data saved for today yet.</p>
+                </div>
+            </div>
+            
+            <div id="weekly-tab" class="tab-content">
+                <div id="weeklyReport">
+                    <p class="text-center">No weekly data available yet. Save daily records to generate weekly reports.</p>
+                </div>
+            </div>
+            
+            <div id="overall-tab" class="tab-content">
+                <div id="overallReport">
+                    <p class="text-center">No overall data available yet. Save daily records to generate overall reports.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const loginPage = document.getElementById('loginPage');
+        const dashboardPage = document.getElementById('dashboardPage');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loginNotification = document.getElementById('loginNotification');
+        const dashboardNotification = document.getElementById('dashboardNotification');
+        const userInfo = document.getElementById('userInfo');
+        const financialSummary = document.getElementById('financialSummary');
+        const inventorySummary = document.getElementById('inventorySummary');
+        const weeklyReport = document.getElementById('weeklyReport');
+        const overallReport = document.getElementById('overallReport');
+        const adminSection = document.getElementById('adminSection');
+        const userList = document.getElementById('userList');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const sectionBtns = document.querySelectorAll('.section-btn');
+        const sectionDetails = document.querySelectorAll('.section-details');
+
+        // Section forms
+        const sectionForms = {
+            grill: document.getElementById('grillSalesForm'),
+            mart: document.getElementById('martSalesForm'),
+            wholesale: document.getElementById('wholesaleSalesForm'),
+            building: document.getElementById('buildingSalesForm'),
+            'pos-mart': document.getElementById('posMartSalesForm'),
+            'pos-supplies': document.getElementById('posSuppliesSalesForm'),
+            food: document.getElementById('foodSalesForm')
+        };
+
+        // Default admin credentials
+        const DEFAULT_ADMIN = {
+            username: 'admin',
+            password: 'admin123',
+            role: 'admin'
+        };
+
+        // Current user and section
+        let currentUser = null;
+        let currentSection = 'grill';
+
+        // Initialize app
+        window.onload = function() {
+            // Initialize users with default admin if not exists
+            initializeUsers();
+            
+            // Always show login page first
+            showLoginPage();
+            
+            // Check if user is already logged in
+            const loggedInUser = localStorage.getItem('currentUser');
+            if (loggedInUser) {
+                currentUser = JSON.parse(loggedInUser);
+                showDashboard();
+                loadTodaySummary();
+                loadWeeklyReport();
+                loadOverallReport();
+                loadUserList();
+            }
+        };
+
+        // Initialize users with default admin if not exists
+        function initializeUsers() {
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // Check if default admin exists
+            const adminExists = users.some(user => 
+                user.username === DEFAULT_ADMIN.username && user.role === 'admin'
+            );
+            
+            // If not, add default admin
+            if (!adminExists) {
+                users.push({
+                    id: Date.now(),
+                    username: DEFAULT_ADMIN.username,
+                    password: DEFAULT_ADMIN.password,
+                    role: DEFAULT_ADMIN.role
+                });
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+        }
+
+        // Tab switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Deactivate all tabs and contents
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                // Activate selected tab and content
+                tab.classList.add('active');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+                
+                // Load reports when tabs are selected
+                if (tabId === 'financial' || tabId === 'inventory') {
+                    loadTodaySummary();
+                } else if (tabId === 'weekly') {
+                    loadWeeklyReport();
+                } else if (tabId === 'overall') {
+                    loadOverallReport();
+                } else if (tabId === 'manage') {
+                    loadUserList();
+                }
+            });
+        });
+
+        // Section switching
+        sectionBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const section = btn.getAttribute('data-section');
+                
+                // Update current section
+                currentSection = section;
+                
+                // Deactivate all sections and buttons
+                sectionBtns.forEach(b => b.classList.remove('active'));
+                sectionDetails.forEach(s => s.classList.remove('active'));
+                
+                // Activate selected section and button
+                btn.classList.add('active');
+                document.getElementById(`${section}-section`).classList.add('active');
+                
+                // Load today's summary for the selected section
+                loadTodaySummary();
+            });
+        });
+
+        // Login form submission
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const role = document.getElementById('userRole').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Get users from localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // Find user with matching credentials
+            const user = users.find(u => 
+                u.username === username && 
+                u.password === password && 
+                u.role === role
+            );
+            
+            if (user) {
+                // Set current user
+                currentUser = {
+                    id: user.id,
+                    username: user.username,
+                    role: user.role
+                };
+                
+                // Save to localStorage
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // Show dashboard
+                showDashboard();
+                loadTodaySummary();
+                loadWeeklyReport();
+                loadOverallReport();
+                
+                if (currentUser.role === 'admin') {
+                    loadUserList();
+                }
+                
+                showNotification(loginNotification, 'Login successful! Redirecting...', 'success');
+            } else {
+                showNotification(loginNotification, 'Invalid username or password. Please try again.', 'error');
+            }
+        });
+
+        // Register form submission
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                showNotification(dashboardNotification, 'Passwords do not match. Please try again.', 'error');
+                return;
+            }
+            
+            // Get users from localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // Check if username already exists
+            const usernameExists = users.some(user => user.username === username);
+            
+            if (usernameExists) {
+                showNotification(dashboardNotification, 'Username already exists. Please choose a different username.', 'error');
+                return;
+            }
+            
+            // Add new cashier
+            users.push({
+                id: Date.now(),
+                username: username,
+                password: password,
+                role: 'cashier'
+            });
+            
+            // Save to localStorage
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Reset form
+            registerForm.reset();
+            
+            // Show success notification
+            showNotification(dashboardNotification, 'Cashier registered successfully!', 'success');
+            
+            // Reload user list
+            loadUserList();
+        });
+
+        // Section form submissions
+        Object.keys(sectionForms).forEach(section => {
+            sectionForms[section].addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const prefix = section.replace('-', ''); // This will be 'grill', 'mart', 'posmart', 'possupplies', etc.
+                
+                // Get form values
+                const openingCash = parseFloat(document.getElementById(`${prefix}OpeningCash`).value);
+                const itemsBought = document.getElementById(`${prefix}ItemsBought`).value;
+                const amountSpent = parseFloat(document.getElementById(`${prefix}AmountSpent`).value);
+                const totalSales = parseFloat(document.getElementById(`${prefix}TotalSales`).value);
+                const closingCash = parseFloat(document.getElementById(`${prefix}ClosingCash`).value);
+                
+                // Get inventory values
+                const openingInventory = parseFloat(document.getElementById(`${prefix}OpeningInventory`).value);
+                const closingInventory = parseFloat(document.getElementById(`${prefix}ClosingInventory`).value);
+                
+                // Calculate expected cash and discrepancy
+                const expectedCash = openingCash + totalSales - amountSpent;
+                const discrepancy = closingCash - expectedCash;
+                
+                // Prepare sales data
+                const salesData = {
+                    section: section,
+                    sectionName: getSectionName(section),
+                    date: new Date().toISOString().split('T')[0], // YYYY-MM-DD format
+                    openingCash: openingCash,
+                    itemsBought: itemsBought,
+                    amountSpent: amountSpent,
+                    totalSales: totalSales,
+                    closingCash: closingCash,
+                    expectedCash: expectedCash,
+                    discrepancy: discrepancy,
+                    openingInventory: openingInventory,
+                    closingInventory: closingInventory,
+                    notes: document.getElementById(`${prefix}Notes`).value,
+                    timestamp: new Date().toLocaleString(),
+                    recordedBy: currentUser.username
+                };
+                
+                // Add charges for POS sections
+                if (section === 'pos-mart' || section === 'pos-supplies') {
+                    salesData.charges = parseFloat(document.getElementById(`${prefix}Charges`).value);
+                }
+                
+                // Save to localStorage
+                localStorage.setItem(`todaySalesData_${section}`, JSON.stringify(salesData));
+                
+                // Also save to history for weekly reports
+                saveToHistory(salesData);
+                
+                // Show success notification
+                showNotification(dashboardNotification, `${getSectionName(section)} sales data saved successfully!`, 'success');
+                
+                // Update the summary
+                displayTodaySummary(salesData);
+                
+                // Reset form
+                sectionForms[section].reset();
+            });
+        });
+
+        // Logout button
+        logoutBtn.addEventListener('click', function() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            showLoginPage();
+            loginForm.reset();
+        });
+
+        // Functions
+        function showLoginPage() {
+            loginPage.classList.remove('hidden');
+            dashboardPage.classList.add('hidden');
+            document.body.style.height = '100vh';
+            document.body.style.display = 'flex';
+            document.body.style.alignItems = 'center';
+            document.body.style.justifyContent = 'center';
+        }
+
+        function showDashboard() {
+            loginPage.classList.add('hidden');
+            dashboardPage.classList.remove('hidden');
+            document.body.style.height = 'auto';
+            document.body.style.display = 'block';
+            document.body.style.alignItems = 'initial';
+            document.body.style.justifyContent = 'initial';
+            
+            // Update user info
+            userInfo.textContent = `Logged in as: ${currentUser.username} (${currentUser.role})`;
+            
+            // Show/hide admin section based on user role
+            if (currentUser.role === 'admin') {
+                adminSection.classList.remove('hidden');
+            } else {
+                adminSection.classList.add('hidden');
+            }
+        }
+
+        function showNotification(element, message, type) {
+            element.innerHTML = `<div class="notification ${type}">${message}</div>`;
+            
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                element.innerHTML = '';
+            }, 3000);
+        }
+
+        function getSectionName(section) {
+            const sectionNames = {
+                grill: "Pa Gerry's Grill",
+                mart: "Pa Gerry's Mart",
+                wholesale: "Pa Gerry's Wholesale",
+                building: "Building Material",
+                'pos-mart': "POS Mart",
+                'pos-supplies': "POS Supplies",
+                food: "Food Supplies"
+            };
+            return sectionNames[section] || section;
+        }
+
+        function saveToHistory(data) {
+            // Get existing history or initialize empty array
+            let history = JSON.parse(localStorage.getItem('salesHistory') || '[]');
+            
+            // Check if we already have data for today and this section
+            const todayIndex = history.findIndex(item => 
+                item.date === data.date && item.section === data.section
+            );
+            
+            if (todayIndex >= 0) {
+                // Update existing record
+                history[todayIndex] = data;
+            } else {
+                // Add new record
+                history.push(data);
+            }
+            
+            // Keep only last 30 days of data
+            if (history.length > 30) {
+                history = history.slice(-30);
+            }
+            
+            // Save back to localStorage
+            localStorage.setItem('salesHistory', JSON.stringify(history));
+        }
+
+        function loadTodaySummary() {
+            const savedData = localStorage.getItem(`todaySalesData_${currentSection}`);
+            
+            if (savedData) {
+                const salesData = JSON.parse(savedData);
+                displayTodaySummary(salesData);
+            } else {
+                // Clear summary if no data
+                financialSummary.innerHTML = '<p class="text-center">No financial data saved for today yet.</p>';
+                inventorySummary.innerHTML = '<p class="text-center">No inventory data saved for today yet.</p>';
+            }
+        }
+
+        function displayTodaySummary(data) {
+            // Display financial summary
+            let financialHTML = `
+                <div class="summary-item">
+                    <span class="summary-label">Section:</span>
+                    <span class="summary-value">${data.sectionName}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Date:</span>
+                    <span class="summary-value">${data.date}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Location:</span>
+                    <span class="summary-value">Ibeju Lekki, Lagos State, Nigeria</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Opening Cash:</span>
+                    <span class="summary-value">₦${data.openingCash.toFixed(2)}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Items Bought:</span>
+                    <span class="summary-value">${data.itemsBought}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Amount Spent:</span>
+                    <span class="summary-value">₦${data.amountSpent.toFixed(2)}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total Sales:</span>
+                    <span class="summary-value">₦${data.totalSales.toFixed(2)}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Closing Cash:</span>
+                    <span class="summary-value">₦${data.closingCash.toFixed(2)}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Expected Cash:</span>
+                    <span class="summary-value">₦${data.expectedCash.toFixed(2)}</span>
+                </div>
+                <div class="discrepancy ${getDiscrepancyClass(data.discrepancy)}">
+                    Discrepancy: ${formatDiscrepancy(data.discrepancy)}
+                </div>
+            `;
+            
+            // Add charges for POS sections
+            if (data.section === 'pos-mart' || data.section === 'pos-supplies') {
+                financialHTML += `
+                    <div class="summary-item">
+                        <span class="summary-label">Charges per Transaction:</span>
+                        <span class="summary-value">₦${data.charges.toFixed(2)}</span>
+                    </div>
+                `;
+            }
+            
+            // Add recorded by info
+            if (data.recordedBy) {
+                financialHTML += `
+                    <div class="summary-item">
+                        <span class="summary-label">Recorded By:</span>
+                        <span class="summary-value">${data.recordedBy}</span>
+                    </div>
+                `;
+            }
+            
+            financialHTML += `
+                <div class="summary-item">
+                    <span class="summary-label">Notes:</span>
+                    <span class="summary-value">${data.notes || 'None'}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Last Updated:</span>
+                    <span class="summary-value">${data.timestamp}</span>
+                </div>
+            `;
+            
+            financialSummary.innerHTML = financialHTML;
+            
+            // Display inventory summary
+            inventorySummary.innerHTML = `
+                <div class="inventory-comparison">
+                    <div class="inventory-column">
+                        <h4>Opening Inventory</h4>
+                        <div class="inventory-pair">
+                            <div class="inventory-pair-label">Inventory Value</div>
+                            <div class="inventory-pair-value">₦${data.openingInventory.toFixed(2)}</div>
+                        </div>
+                    </div>
+                    <div class="inventory-column">
+                        <h4>Closing Inventory</h4>
+                        <div class="inventory-pair">
+                            <div class="inventory-pair-label">Inventory Value</div>
+                            <div class="inventory-pair-value">₦${data.closingInventory.toFixed(2)}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="summary-item" style="margin-top: 15px;">
+                    <span class="summary-label">Inventory Change:</span>
+                    <span class="summary-value">₦${(data.closingInventory - data.openingInventory).toFixed(2)}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Last Updated:</span>
+                    <span class="summary-value">${data.timestamp}</span>
+                </div>
+            `;
+        }
+
+        function loadWeeklyReport() {
+            const history = JSON.parse(localStorage.getItem('salesHistory') || '[]');
+            
+            if (history.length === 0) {
+                weeklyReport.innerHTML = '<p class="text-center">No weekly data available yet. Save daily records to generate weekly reports.</p>';
+                return;
+            }
+            
+            // Get the last 7 days of data for the current section
+            const last7Days = history
+                .filter(item => item.section === currentSection)
+                .slice(-7);
+            
+            if (last7Days.length === 0) {
+                weeklyReport.innerHTML = `<p class="text-center">No weekly data available for ${getSectionName(currentSection)} yet. Save daily records to generate weekly reports.</p>`;
+                return;
+            }
+            
+            // Calculate weekly summary
+            let totalOpeningCash = 0;
+            let totalClosingCash = 0;
+            let totalSales = 0;
+            let totalSpent = 0;
+            let totalOpeningInventory = 0;
+            let totalClosingInventory = 0;
+            
+            // Parse data
+            const reportData = [];
+            
+            last7Days.forEach(day => {
+                totalOpeningCash += day.openingCash;
+                totalClosingCash += day.closingCash;
+                totalSales += day.totalSales;
+                totalSpent += day.amountSpent;
+                totalOpeningInventory += day.openingInventory;
+                totalClosingInventory += day.closingInventory;
+                
+                reportData.push({
+                    date: day.date,
+                    openingCash: day.openingCash,
+                    closingCash: day.closingCash,
+                    sales: day.totalSales,
+                    spent: day.amountSpent,
+                    openingInventory: day.openingInventory,
+                    closingInventory: day.closingInventory,
+                    charges: day.charges || 0,
+                    recordedBy: day.recordedBy || 'Unknown'
+                });
+            });
+            
+            const totalProfit = totalSales - totalSpent;
+            const averageDailySales = totalSales / 7;
+            const averageDailyProfit = totalProfit / 7;
+            const inventoryChange = totalClosingInventory - totalOpeningInventory;
+            
+            // Display weekly report
+            let reportHTML = `<h3>Weekly Report for ${getSectionName(currentSection)} - Last 7 Days</h3>`;
+            
+            if (currentSection === 'pos-mart' || currentSection === 'pos-supplies') {
+                reportHTML += `
+                    <table class="weekly-report-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Opening Cash (₦)</th>
+                                <th>Closing Cash (₦)</th>
+                                <th>Sales (₦)</th>
+                                <th>Spent (₦)</th>
+                                <th>Charges (₦)</th>
+                                <th>Opening Inventory (₦)</th>
+                                <th>Closing Inventory (₦)</th>
+                                <th>Recorded By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${reportData.map(day => `
+                                <tr>
+                                    <td>${day.date}</td>
+                                    <td>₦${day.openingCash.toFixed(2)}</td>
+                                    <td>₦${day.closingCash.toFixed(2)}</td>
+                                    <td>₦${day.sales.toFixed(2)}</td>
+                                    <td>₦${day.spent.toFixed(2)}</td>
+                                    <td>₦${day.charges.toFixed(2)}</td>
+                                    <td>₦${day.openingInventory.toFixed(2)}</td>
+                                    <td>₦${day.closingInventory.toFixed(2)}</td>
+                                    <td>${day.recordedBy}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <div class="weekly-summary">
+                        <div class="weekly-summary-item">
+                            <div class="weekly-summary-label">Total Sales</div>
+                            <div class="weekly-summary-value">₦${totalSales.toFixed(2)}</div>
+                        </div>
+                        <div class="weekly-summary-item">
+                            <div class="weekly-summary-label">Total Expenses</div>
+                            <div class="weekly-summary-value">₦${totalSpent.toFixed(2)}</div>
+                        </div>
+                        <div class="weekly-summary-item">
+                            <div class="weekly-summary-label">Net Profit</div>
+                            <div class="weekly-summary-value">₦${totalProfit.toFixed(2)}</div>
+                        </div>
+                        <div class="weekly-summary-item">
+                            <div class="weekly-summary-label">Avg Daily Sales</div>
+                            <div class="weekly-summary-value">₦${averageDailySales.toFixed(2)}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                reportHTML += `
+                    <table class="weekly-report-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Opening Cash (₦)</th>
+                                <th>Closing Cash (₦)</th>
+                                <th>Sales (₦)</th>
+                                <th>Spent (₦)</th>
+                                <th>Opening Inventory (₦)</th>
+                                <th>Closing Inventory (₦)</th>
+                                <th>Recorded By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${reportData.map(day => `
+                                <tr>
+                                    <td>${day.date}</td>
+                                    <td>₦${day.openingCash.toFixed(2)}</td>
+                                    <td>₦${day.closingCash.toFixed(2)}</td>
+                                    <td>₦${day.sales.toFixed(2)}</td>
+                                    <td>₦${day.spent.toFixed(2)}</td>
+                                    <td>₦${day.openingInventory.toFixed(2)}</td>
+                                    <td>₦${day.closingInventory.toFixed(2)}</td>
+                                    <td>${day.recordedBy}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <div class="weekly-summary">
+                        <div class="weekly-summary-item">
+                            <div class="weekly-summary-label">Total Sales</div>
+                            <div class="weekly-summary-value">₦${totalSales.toFixed(2)}</div>
+                        </div>
+                        <div class="weekly-summary-item">
+                            <div class="weekly-summary-label">Total Expenses</div>
+                            <div class="weekly-summary-value">₦${totalSpent.toFixed(2)}</div>
+                        </div>
+                        <div class="weekly-summary-item">
+                            <div class="weekly-summary-label">Net Profit</div>
+                            <div class="weekly-summary-value">₦${totalProfit.toFixed(2)}</div>
+                        </div>
+                        <div class="weekly-summary-item">
+                            <div class="weekly-summary-label">Avg Daily Profit</div>
+                            <div class="weekly-summary-value">₦${averageDailyProfit.toFixed(2)}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            reportHTML += `
+                <div class="summary-item" style="margin-top: 20px;">
+                    <span class="summary-label">Total Opening Inventory:</span>
+                    <span class="summary-value">₦${totalOpeningInventory.toFixed(2)}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total Closing Inventory:</span>
+                    <span class="summary-value">₦${totalClosingInventory.toFixed(2)}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Inventory Change:</span>
+                    <span class="summary-value">₦${inventoryChange.toFixed(2)}</span>
+                </div>
+                <div class="summary-item" style="margin-top: 20px;">
+                    <span class="summary-label">Report Generated:</span>
+                    <span class="summary-value">${new Date().toLocaleString()}</span>
+                </div>
+            `;
+            
+            weeklyReport.innerHTML = reportHTML;
+        }
+
+        function loadOverallReport() {
+            const history = JSON.parse(localStorage.getItem('salesHistory') || '[]');
+            
+            if (history.length === 0) {
+                overallReport.innerHTML = '<p class="text-center">No overall data available yet. Save daily records to generate overall reports.</p>';
+                return;
+            }
+            
+            // Group data by section
+            const sections = ['grill', 'mart', 'wholesale', 'building', 'pos-mart', 'pos-supplies', 'food'];
+            const sectionData = {};
+            
+            sections.forEach(section => {
+                sectionData[section] = {
+                    name: getSectionName(section),
+                    totalSales: 0,
+                    totalSpent: 0,
+                    totalOpeningCash: 0,
+                    totalClosingCash: 0,
+                    totalOpeningInventory: 0,
+                    totalClosingInventory: 0,
+                    days: 0,
+                    lastUpdated: 'N/A'
+                };
+            });
+            
+            // Process history data
+            history.forEach(record => {
+                if (sectionData[record.section]) {
+                    sectionData[record.section].totalSales += record.totalSales;
+                    sectionData[record.section].totalSpent += record.amountSpent;
+                    sectionData[record.section].totalOpeningCash += record.openingCash;
+                    sectionData[record.section].totalClosingCash += record.closingCash;
+                    sectionData[record.section].totalOpeningInventory += record.openingInventory;
+                    sectionData[record.section].totalClosingInventory += record.closingInventory;
+                    sectionData[record.section].days += 1;
+                    
+                    if (sectionData[record.section].lastUpdated === 'N/A' || 
+                        new Date(record.timestamp) > new Date(sectionData[record.section].lastUpdated)) {
+                        sectionData[record.section].lastUpdated = record.timestamp;
+                    }
+                }
+            });
+            
+            // Calculate totals
+            let overallSales = 0;
+            let overallSpent = 0;
+            let overallProfit = 0;
+            let overallOpeningInventory = 0;
+            let overallClosingInventory = 0;
+            
+            // Generate report HTML
+            let reportHTML = `
+                <h3>Overall Business Report - All Sections</h3>
+                <table class="weekly-report-table">
+                    <thead>
+                        <tr>
+                            <th>Section</th>
+                            <th>Total Sales (₦)</th>
+                            <th>Total Spent (₦)</th>
+                            <th>Net Profit (₦)</th>
+                            <th>Opening Inventory (₦)</th>
+                            <th>Closing Inventory (₦)</th>
+                            <th>Inventory Change (₦)</th>
+                            <th>Days Recorded</th>
+                            <th>Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            sections.forEach(section => {
+                const data = sectionData[section];
+                const netProfit = data.totalSales - data.totalSpent;
+                const inventoryChange = data.totalClosingInventory - data.totalOpeningInventory;
+                
+                overallSales += data.totalSales;
+                overallSpent += data.totalSpent;
+                overallProfit += netProfit;
+                overallOpeningInventory += data.totalOpeningInventory;
+                overallClosingInventory += data.totalClosingInventory;
+                
+                reportHTML += `
+                    <tr>
+                        <td>${data.name}</td>
+                        <td>₦${data.totalSales.toFixed(2)}</td>
+                        <td>₦${data.totalSpent.toFixed(2)}</td>
+                        <td>₦${netProfit.toFixed(2)}</td>
+                        <td>₦${data.totalOpeningInventory.toFixed(2)}</td>
+                        <td>₦${data.totalClosingInventory.toFixed(2)}</td>
+                        <td>₦${inventoryChange.toFixed(2)}</td>
+                        <td>${data.days}</td>
+                        <td>${data.lastUpdated}</td>
+                    </tr>
+                `;
+            });
+            
+            const overallInventoryChange = overallClosingInventory - overallOpeningInventory;
+            
+            reportHTML += `
+                    </tbody>
+                </table>
+                
+                <div class="weekly-summary">
+                    <div class="weekly-summary-item">
+                        <div class="weekly-summary-label">Overall Sales</div>
+                        <div class="weekly-summary-value">₦${overallSales.toFixed(2)}</div>
+                    </div>
+                    <div class="weekly-summary-item">
+                        <div class="weekly-summary-label">Overall Expenses</div>
+                        <div class="weekly-summary-value">₦${overallSpent.toFixed(2)}</div>
+                    </div>
+                    <div class="weekly-summary-item">
+                        <div class="weekly-summary-label">Net Profit</div>
+                        <div class="weekly-summary-value">₦${overallProfit.toFixed(2)}</div>
+                    </div>
+                    <div class="weekly-summary-item">
+                        <div class="weekly-summary-label">Profit Margin</div>
+                        <div class="weekly-summary-value">${overallSales > 0 ? ((overallProfit / overallSales) * 100).toFixed(1) + '%' : '0%'}</div>
+                    </div>
+                </div>
+                
+                <div class="summary-item" style="margin-top: 20px;">
+                    <span class="summary-label">Total Opening Inventory:</span>
+                    <span class="summary-value">₦${overallOpeningInventory.toFixed(2)}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total Closing Inventory:</span>
+                    <span class="summary-value">₦${overallClosingInventory.toFixed(2)}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Overall Inventory Change:</span>
+                    <span class="summary-value">₦${overallInventoryChange.toFixed(2)}</span>
+                </div>
+                
+                <div class="summary-item" style="margin-top: 20px;">
+                    <span class="summary-label">Report Generated:</span>
+                    <span class="summary-value">${new Date().toLocaleString()}</span>
+                </div>
+            `;
+            
+            overallReport.innerHTML = reportHTML;
+        }
+
+        function loadUserList() {
+            // Only admin can access this function
+            if (currentUser.role !== 'admin') return;
+            
+            // Get users from localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // Filter out admin users (only show cashiers)
+            const cashiers = users.filter(user => user.role === 'cashier');
+            
+            if (cashiers.length === 0) {
+                userList.innerHTML = '<p class="text-center">No cashiers registered yet.</p>';
+                return;
+            }
+            
+            // Generate user list HTML
+            let userListHTML = '';
+            
+            cashiers.forEach(user => {
+                userListHTML += `
+                    <div class="user-item">
+                        <div class="user-info">
+                            <div class="user-role">${user.username}</div>
+                            <div>Cashier</div>
+                        </div>
+                        <div class="user-actions">
+                            <button class="btn-small btn-warning" onclick="resetPassword('${user.id}')">Reset Password</button>
+                            <button class="btn-small btn-error" onclick="deleteUser('${user.id}')">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            userList.innerHTML = userListHTML;
+        }
+
+        function resetPassword(userId) {
+            // Get users from localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // Find user by ID
+            const userIndex = users.findIndex(user => user.id == userId);
+            
+            if (userIndex === -1) {
+                showNotification(dashboardNotification, 'User not found.', 'error');
+                return;
+            }
+            
+            // Generate new random password
+            const newPassword = Math.random().toString(36).slice(-8);
+            
+            // Update user password
+            users[userIndex].password = newPassword;
+            
+            // Save to localStorage
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Show success notification
+            showNotification(dashboardNotification, `Password reset successful. New password: ${newPassword}`, 'success');
+            
+            // Reload user list
+            loadUserList();
+        }
+
+        function deleteUser(userId) {
+            // Get users from localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // Find user by ID
+            const userIndex = users.findIndex(user => user.id == userId);
+            
+            if (userIndex === -1) {
+                showNotification(dashboardNotification, 'User not found.', 'error');
+                return;
+            }
+            
+            // Remove user
+            users.splice(userIndex, 1);
+            
+            // Save to localStorage
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Show success notification
+            showNotification(dashboardNotification, 'Cashier deleted successfully.', 'success');
+            
+            // Reload user list
+            loadUserList();
+        }
+
+        function getDiscrepancyClass(discrepancy) {
+            if (discrepancy > 0) return 'positive';
+            if (discrepancy < 0) return 'negative';
+            return 'zero';
+        }
+
+        function formatDiscrepancy(discrepancy) {
+            const formattedValue = Math.abs(discrepancy).toFixed(2);
+            if (discrepancy > 0) return `+₦${formattedValue} (Over)`;
+            if (discrepancy < 0) return `-₦${formattedValue} (Short)`;
+            return `₦0.00 (Balanced)`;
+        }
+    </script>
+</body>
+</html>
